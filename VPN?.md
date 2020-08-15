@@ -1,0 +1,50 @@
+### What is VPN
+Firstly, VPN stands for Virtual Private Network, and you can get an idea that it connects remote networks. The VPNs use got a bloom when privacy/security topics became popular and people ran fast to get one. But hang on, we are hackers, let's hack it first. Initially VPNs were used by Corporations who wanted to share their resources (like database, web server, etc...) with employees all around the world, that means a home office employee could work from home and access everything he/she needed, but safely. The keyword here is __safely__. The Corporation could expose their resources to the whole internet and enforce authentication for each service, so only authorized employees could access them with theirs credentials. The problem is that the whole internet is too much, anyone out there could impersonate the service, bruteforce it, or even abuse some vulnerability of the given service. Without even saying that is a huge work to keep all services with authentication, fully updated with security patches and so on.
+
+The solution found was to use a VPN. Different from username/password common authentication mechanisms, the VPN provides stronger credentials, with very hard to crack passwords (technically called keys). Now the Corporation will only need to worry about one server, the VPN one, which contains the secrets. Under the hoods, the VPN software will create a virtual private network on the client (the employee) and one on the server, it is virtual because it is not phisically present and has to be created in the runtime and private because the network address should be a private network addresses assigned by IANA, and so not publically accessable. And these two private networks, the client and server ones, are connected by a virtual cable provided by the VPN software. The VPN softwares implementation differs from each other, but all them follow the same principles.
+
+To surf the web using a VPN, the way it is done is different from the previous use case. In the previous use case, the employees would only access some devices with the VPN, but the internet/web does not go through the VPN. Why this? We need to remember the principles, connect two remote networks. The employees would, for example, access the Corporation `10.10.10.0/24` physical network. This means that in the routing table, would exist a rule that the network `10.10.10.0/24` will be accessed through the VPN virtual interface, which would get an private IP address of the employee local virtual network.
+
+This helps illustrating the employee connecting to the private physical network through the VPN.
+
+     ________________________        Virtual Cable        __________________________________
+    | Private Net - Employee | <-----------------------> | Private Net - Corporation Server |
+     ------------------------                             ----------------------------------
+                                                                          /|\
+                                                                           | 
+                                                                           |
+                                                                          \|/
+                                                            ______________________________
+                                                           | 10.10.10.0/24 - Physical Net |
+                                                            ______________________________
+                                                                      
+And when you are using the VPN to surf the web, or access (almost) the entire internet, one need to understand what is `the internet` for the computer. When one is learning about machine network addressing, routing and that stuff we eventually see something called route of last resort or just default route, this is a routing rule that instruct the kernel of the current operating system that, when no other route matches the given packet, send this one to the default route and pray for it to get a response. This is basically the internet for the computers, everything that is not found anywhere else. The address for this rule is the famous `0.0.0.0/0`, which the kernel translates to everything. And that is exactly what VPNs which lets you browse the internet actually do, they connects the client with all networks in the server (exception of localhost and some other user defined networks). Taking the same flow explained earlier, in the routing table would exist a rule to the default route (the mysterious internet) accessed through the VPN server.
+
+One more illustration about the VPN to surf the web.
+
+      ____________________         Virtual Cable        ______________________
+     | Private Net - User | <------------------------> | Private Net - Server |
+      --------------------                              ----------------------
+                                                                 /|\
+                                                                  |
+                                                                  |
+                                                                 \|/
+                                                        __________________________
+                                                       | 0.0.0.0/0 - Physical Net |
+                                                        __________________________
+
+### What are VPNs benefits
+This tool would provide VPN services. I will talk a little about the consequence of using VPNs, not the cause of these consequences. The sources I used to build this are spreaded into the internet, take a deep breadth and look for it. 
+
+**What benefits do people get from VPNs?**
+
+This applies to every VPN service in general, not just this one specifically. But a VPN will (sometimes) protect you againts:
+  - local adversaries from untrusted network. Eg.: coffee's, airport's, etc... Wifi
+  - IP based blocking. Eg.: your IP get banned from some service; when you use a VPN your IP is not showed to the mentioned service, so you are not blocked (unless your VPN's IP is also not blocked, right?!)
+  
+It concludes that you are as private and secure as you were without a VPN.
+  
+**The target people would be:**
+  - poor ones, which do not have enough money to pay for a payed VPN service
+  - entusiasts, which just want to test a VPN service
+  - anyone else which do not care about high-latency limited-bandwidth VPN service
