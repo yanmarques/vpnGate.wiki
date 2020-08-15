@@ -1,6 +1,6 @@
 Welcome to the vpnGate wiki!
 
-The order or reading the Wiki is as follows:
+The order for reading the Wiki is as follows:
 1. VPN?
 2. Technical Details
 3. API
